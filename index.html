@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>jadual.</title>
+  <meta name="description" content="Jadual posting dan kerja yang belum keluar.">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0A0F1C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F4F6FB" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="jadual.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/jadual-192.png">
+  <link rel="apple-touch-icon" href="icons/jadual-180.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>jadual<i>.</i></h1>
+      <p id="sync" role="status"></p>
+    </div>
+    <button id="refresh" class="icon" aria-label="Muat semula"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
+  </header>
+  <nav class="tabs" aria-label="Bahagian">
+    <button data-tab="jadual">Jadual</button>
+    <button data-tab="belum">Belum jadual</button>
+    <button data-tab="keluar">Dah keluar</button>
+    <button data-tab="tugas">Tugas</button>
+  </nav>
+  <main id="view" tabindex="-1"></main>
+  <script src="app.js"></script>
+</body>
+</html>
