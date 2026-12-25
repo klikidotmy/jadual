@@ -186,9 +186,10 @@ function skrinBuat() {
 }
 function skrinStok() {
   const ni = hariKey(Date.now());
+  // Threads memang dijadualkan 48 jam ke depan sahaja, jadi esok masih cukup.
   let h = tajukSek('Jadual sampai bila') + `<div class="senarai">${Object.keys(PLAT).map((c) => {
     const a = data.posts.filter((p) => p.ch === c && p.st === 'scheduled' && !p.sendiri && masa(p) > Date.now()).sort((x, y) => masa(x) - masa(y)), z = a[a.length - 1], k = z && hariKey(z.at);
-    return `<div class="tugas">${lencana(c)}<span class="ap"><span class="tajuk">${z ? esc(namaHari(k)) : 'Kosong'}</span><span class="meta">${PLAT[c].nama} · ${a.length} post menunggu</span></span>${!z || k <= tambah(ni, 1) ? '<span class="tag warn">Nak habis</span>' : ''}</div>`;
+    return `<div class="tugas">${lencana(c)}<span class="ap"><span class="tajuk">${z ? esc(namaHari(k)) : 'Kosong'}</span><span class="meta">${PLAT[c].nama} · ${a.length} post menunggu</span></span>${!z || k <= (c === 'threads' ? ni : tambah(ni, 1)) ? '<span class="tag warn">Nak habis</span>' : ''}</div>`;
   }).join('')}</div>`;
   const draf = data.posts.filter((p) => p.st === 'draft'), video = data.belum.filter((p) => p.jenis === 'video'), th = data.belum.filter((p) => p.jenis === 'threads').map((p) => ({ ...p, ch: 'threads' }));
   const ikutUntuk = [...video].sort((a, b) => (a.untuk || '9').localeCompare(b.untuk || '9'));
