@@ -47,6 +47,7 @@ function kategori(text, src = '') {
   const t = (text || '').toLowerCase();
   if (/^fail kes/.test(t) || /#failkes/.test(t)) return 'Fail Kes';
   if (/^bedah bisnes/.test(t) || /#bedahbisnes/.test(t)) return 'Bedah Bisnes';
+  if (/#pelita\b/.test(t) || /\/Islamik\//.test(src)) return 'Pelita';
   if (/beg kuning/.test(t)) return 'Affiliate';
   if (/#politikmalaysia|bn dah keluar/.test(t) || /BN Keluar/.test(src)) return 'Isu Semasa';
   if (/\/Tutorial\//.test(src) || /#tipsiphone|#iphone|#ios/.test(t)) return 'Tutorial';
@@ -56,6 +57,18 @@ function kategori(text, src = '') {
 }
 const firstLine = (s) => (s || '').split('\n').map((x) => x.trim()).find(Boolean) || '(tiada teks)';
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
+
+// Item dari fail pelan automasi, ikut folder video: kategori sebenar, dan slot video ujian yang Hafiz post sendiri.
+function pelan() {
+  const out = new Map();
+  for (const root of [...roots].reverse()) { // REPO utama terakhir, jadi ia yang menang
+    const dir = path.join(root, 'Tools/automasi/pelan');
+    for (const f of ls(dir)) if (f.name.endsWith('.json')) {
+      for (const i of readJson(path.join(dir, f.name), {}).item || []) if (i.src) out.set(i.src, { ...i, tarikh: f.name.slice(0, 10) });
+    }
+  }
+  return out;
+}
 
 // Video siap dalam folder Edited/<versi>, 14 hari terakhir.
 function stok() {
@@ -176,8 +189,10 @@ async function kumpul() {
   const terkini = Math.max(...hist.map((h) => Date.parse(h.publishedAt)));
   for (const p of posts) if (p.ch === 'tiktok' && p.st === 'published' && vidId(p.url) && !profil.has(vidId(p.url)) && Date.parse(p.at) < terkini) p.hilang = true;
   const known = [...sch, ...pub, ...draft, ...fail, ...partial, ...hist].map((p) => words(p.content));
+  const PL = pelan();
+  const sendiri = (i) => (i?.uji?.cara === 'app' ? `Post sendiri ${+i.tarikh.slice(8)}/${+i.tarikh.slice(5, 7)} ${i.uji.slot}: ` : '');
   const belum = S.filter((s) => !/madi|otak rakyat|kliki/i.test(s.rel) && !known.some((k) => same(s.w, k)))
-    .map((s) => ({ jenis: 'video', kat: kategori(s.caption, s.rel), tajuk: cut(s.fail.replace(/( final)?\.mp4$/, ''), 90), teks: cut(s.caption, 420), siap: new Date(s.mtime).toISOString() }))
+    .map((s) => ({ jenis: 'video', kat: PL.get(s.rel)?.kategori || kategori(s.caption, s.rel), tajuk: cut(sendiri(PL.get(s.rel)) + s.fail.replace(/( final)?\.mp4$/, ''), 90), teks: cut(s.caption, 420), siap: new Date(s.mtime).toISOString() }))
     .sort((a, b) => b.siap.localeCompare(a.siap));
   const tq = readJson(path.join(REPO, 'Tools/threads-zernio/queue.json'), {}).posts || [];
   const threads = tq.filter((e) => ['draft', 'pending'].includes(e.status))
