@@ -1,62 +1,109 @@
-:root{color-scheme:light;--bg:#F4F6FB;--card:#fff;--soft:#EDF1F8;--line:#E2E7F0;--text:#0B1530;--text2:#475268;--muted:#667085;--brand:#1565FF;--brand-ink:#0F4FD6;--bad:#C4262C;--bad-bg:#FDECEC;--warn:#8F5400;--warn-bg:#FFF3DD;--good:#0B7A43;--hero:#0A1A47}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0A0F1C;--card:#131A2B;--soft:#1C2540;--line:#253050;--text:#EEF2FB;--text2:#B7C1D8;--muted:#8E9AB5;--brand:#5B93FF;--brand-ink:#8DB4FF;--bad:#FF8A8D;--bad-bg:#35181F;--warn:#F2B95C;--warn-bg:#33270F;--good:#5CD699;--hero:#14276B}}
+/* Warna hanya untuk platform (TikTok, Facebook, Threads) dan perkara yang perlu tindakan. Selebihnya dakwat. */
+:root{color-scheme:light;--bg:#fff;--soft:#F1F2F4;--line:#E3E5E9;--text:#15171C;--text2:#4A4F5A;--muted:#666C78;--on:#fff;--bad:#B3261E;--bad-bg:#FCE9E7;--warn:#7D4E00;--warn-bg:#FFEFCF;--good:#0B7A43;--tt:#FE2C55;--fb:#0866FF;--th:#15171C}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0E1013;--soft:#1C1F25;--line:#2A2E36;--text:#F1F2F4;--text2:#BDC2CC;--muted:#979DA9;--on:#0E1013;--bad:#FF9A92;--bad-bg:#3A1A18;--warn:#F5C469;--warn-bg:#362A10;--good:#5CD699;--fb:#3B86FF;--th:#D5D8DE}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) 0 calc(32px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) 0 calc(88px + env(safe-area-inset-bottom))}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.top,.tabs,main{max-width:760px;margin:0 auto;padding-left:16px;padding-right:16px}
-.top{display:flex;justify-content:space-between;align-items:center;padding-top:18px}
-h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.03em}h1 i{color:var(--brand);font-style:normal}
-#sync{margin:2px 0 0;font-size:13px;color:var(--muted)}#sync.lama{color:var(--warn);font-weight:600}
-.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
-.icon svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2{margin:0}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+main{outline:0}
+.top,main{max-width:680px;margin:0 auto;padding:0 16px}
+.p-tiktok{background:var(--tt)}.p-facebook{background:var(--fb)}.p-threads{background:var(--th)}
+
+.top{display:flex;align-items:center;gap:12px;padding-top:12px}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em}h1 i{color:var(--tt);font-style:normal}
+#sync{margin:0 0 0 auto;font-size:13px;color:var(--muted);text-align:right}#sync.lama{color:var(--warn);font-weight:600}
+.icon{flex:none;width:44px;height:44px;margin-right:-10px;border-radius:50%;border:0;background:none;display:grid;place-items:center}
+svg{display:block}
+.icon svg,.bar svg,.lipat>summary svg,.siap{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon svg{width:20px}
 .icon.busy svg{animation:pusing .8s linear infinite}@keyframes pusing{to{transform:rotate(360deg)}}
-.tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:var(--bg);padding-top:12px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
-.tabs button{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--text2);font-weight:600;font-size:14px;white-space:nowrap}
-.tabs button[aria-current]{background:var(--text);color:var(--bg)}
-.tabs b{font-weight:600;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
-.hero{background:var(--hero);color:#fff;border-radius:20px;padding:20px;margin:6px 0 12px}
-.hero p{margin:0;color:rgba(255,255,255,.78);font-size:14px}
-.hero .bila{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:4px 0 8px;color:#fff;font-variant-numeric:tabular-nums}
-.hero .apa{font-weight:600;color:#fff;font-size:16px}
-.fakta{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:var(--card);border-radius:16px;margin-bottom:16px}
-.fakta div{padding:12px 14px}.fakta div+div{border-left:1px solid var(--line)}
-.fakta strong{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.fakta span{font-size:13px;color:var(--muted)}
-.amaran{border-radius:16px;padding:14px 16px;margin-bottom:12px;background:var(--bad-bg);color:var(--bad)}
-.amaran.kuning{background:var(--warn-bg);color:var(--warn)}
-.amaran h2{margin:0 0 4px;font-size:15px}.amaran p{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
-.tapis{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 6px;padding:2px 16px;scrollbar-width:none}
-.tapis button{flex:none;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 14px;font-size:14px;font-weight:500;color:var(--text2)}
-.tapis button[aria-pressed=true]{border-color:var(--brand);color:var(--brand-ink);font-weight:600;background:var(--soft)}
-.hari{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;align-items:baseline;margin:20px 2px 8px}
-.hari h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}.hari span{font-size:13px;color:var(--muted)}
-.senarai{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-details+details,.baris+.baris{border-top:1px solid var(--line)}
-summary,.baris{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:12px 14px;min-height:60px;list-style:none}
+
+/* Jalur hari: tiga titik = TikTok, Facebook, Threads. Titik kosong = tiada post. */
+.hari{position:sticky;top:env(safe-area-inset-top);z-index:5;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--line);padding:6px max(12px,calc((100vw - 656px)/2)) 10px}
+.hari::-webkit-scrollbar{display:none}
+.hari button{flex:none;width:54px;min-height:72px;padding:7px 0 8px;border:0;border-radius:14px;background:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.hari span:first-child{font-size:12px;color:var(--muted);white-space:nowrap}
+.hari strong{font-size:19px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.hari .lepas strong{color:var(--muted);font-weight:500}
+.titik{display:flex;gap:4px;margin-top:4px}
+.titik i{width:7px;height:7px;border-radius:50%}
+.titik i:not([class*=p-]){box-shadow:inset 0 0 0 1.5px var(--line)}
+.hari [aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--text)}
+.hari [aria-pressed=true] span:first-child,.hari [aria-pressed=true] strong{color:var(--text);font-weight:700}
+.hari [aria-pressed=true] .titik i:not([class*=p-]){box-shadow:inset 0 0 0 1.5px var(--muted)}
+
+.kepala{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:18px 0 12px}
+.kepala h2{font-size:22px;font-weight:800;letter-spacing:-.025em}
+.kepala span{font-weight:600;color:var(--text2)}
+.plat{display:grid;grid-template-columns:repeat(4,1fr);background:var(--soft);border-radius:14px;padding:3px}
+.plat button{min-height:56px;padding:6px 2px;border:0;border-radius:11px;background:none;min-width:0}
+.plat strong{display:block;font-size:18px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.plat span{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--text2);white-space:nowrap}
+.plat i{width:7px;height:7px;border-radius:50%}
+.plat [aria-pressed=true]{background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.plat [aria-pressed=true] span{color:var(--text);font-weight:600}
+
+.sek{display:flex;align-items:baseline;gap:8px;padding:22px 0 4px}
+.sek h2{font-size:17px;font-weight:700;letter-spacing:-.015em}.sek span{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+details.pos+details.pos,.kerja+.kerja,.tugas+.tugas{border-top:1px solid var(--line)}
+.pos>summary,.tugas{display:flex;gap:12px;align-items:center;padding:10px 0;min-height:64px;list-style:none}
 summary{cursor:pointer}summary::-webkit-details-marker{display:none}
-summary:focus-visible{outline-offset:-3px}
-.jam{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
-.tajuk{font-weight:600;overflow-wrap:anywhere;display:block}
-.meta{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:1px}
-.dot{width:8px;height:8px;border-radius:50%;flex:none;background:#8892A6}
-.k-affiliate{background:#E0A100}.k-fail-kes{background:#B3263A}.k-bedah-bisnes{background:#1565FF}.k-automotif{background:#12958A}.k-tutorial{background:#EF7D1A}.k-isu-semasa{background:#C9BB1E}.k-threads{background:#7C6CF0}
-.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:10px;background:var(--soft);color:var(--text2);white-space:nowrap}
-.tag.bad{background:var(--bad-bg);color:var(--bad)}.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.good{color:var(--good)}
-.isi{padding:0 14px 14px 76px;font-size:14px;color:var(--text2);white-space:pre-line;overflow-wrap:anywhere}
-.isi a{display:inline-flex;align-items:center;min-height:44px;color:var(--brand-ink);font-weight:600}
-.batal{min-height:44px;border:0;background:none;color:var(--brand-ink);font-weight:600;font-size:14px}
-.kerja{padding:12px 14px}.kerja+.kerja{border-top:1px solid var(--line)}
-.kerja .meta{margin:2px 0 0}
+.jam{flex:none;width:47px;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.gb{position:relative;flex:none;width:48px;height:64px}
+.gb img{display:block;width:48px;height:64px;border-radius:8px;object-fit:cover;background:var(--soft)}
+.tiada{display:grid;place-items:center;width:48px;height:64px;border-radius:8px}
+.tiada svg{width:26px}.p-kosong{background:var(--soft)}
+.lencana{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px}
+.lencana svg{width:22px}
+.gb .lencana{position:absolute;right:-6px;bottom:-4px;width:22px;height:22px;border-radius:7px;box-shadow:0 0 0 2px var(--bg)}
+.gb .lencana svg{width:15px}
+/* Logo TikTok dan Threads atas hitam, macam ikon app sebenar. */
+.lencana.p-tiktok,.tiada.p-tiktok,.lencana.p-threads,.tiada.p-threads{background:#0B0B0C}
+.lencana.p-facebook,.tiada.p-facebook{background:#0866FF}
+@media (prefers-color-scheme:dark){.lencana.p-tiktok,.tiada.p-tiktok,.lencana.p-threads,.tiada.p-threads{background:#2B2F37}}
+.ap{flex:1;min-width:0}
+.tajuk{display:block;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.meta{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.tag{flex:none;font-size:12px;font-weight:600;padding:4px 9px;border-radius:8px;background:var(--soft);color:var(--text2);white-space:nowrap}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.siap{flex:none;width:20px;color:var(--good);stroke-width:2.5}
+.isi{padding:0 0 16px 59px}
+.isi p{margin:0;font-size:14px;color:var(--text2);white-space:pre-line;overflow-wrap:anywhere}
+p.arah{margin:4px 0 8px!important;font-size:14px;color:var(--warn)!important}
 .aksi{display:flex;gap:8px;margin-top:10px}
-.aksi a,.aksi button{flex:1;display:grid;place-items:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);font-weight:600;font-size:14px;text-decoration:none}
-.aksi a{background:#1565FF;border-color:#1565FF;color:#fff}
-.nota{font-size:13px;color:var(--muted);margin:10px 2px}
-.kosong{text-align:center;padding:44px 20px;color:var(--text2)}.kosong h2{margin:0 0 6px;font-size:18px;color:var(--text)}
-.sambung{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:12px}
-.sambung h2{margin:0 0 6px;font-size:20px}.sambung p{margin:0 0 16px;color:var(--text2)}
-.sambung label{font-size:14px;font-weight:600}.sambung input{width:100%;height:48px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px}
-.utama{width:100%;min-height:48px;border:0;border-radius:12px;background:#1565FF;color:#fff;font-weight:600}
-.ralat{color:var(--bad);font-size:14px;min-height:20px;margin:8px 0 0!important}
-@media (prefers-reduced-motion:reduce){.icon.busy svg{animation:none}}
+.aksi a,.aksi button{flex:1;display:grid;place-items:center;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);font-weight:600;font-size:14px;text-decoration:none;text-align:center}
+.aksi .utama{background:var(--text);border-color:var(--text);color:var(--on)}
+.salinan{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px}
+.kerja{display:flex;gap:16px;padding:14px 0}.kerja>div{flex:1;min-width:0}
+
+.lipat>summary{display:flex;align-items:center;gap:4px;min-height:48px;margin-top:6px;list-style:none;font-weight:600;color:var(--text2)}
+.lipat>summary svg{width:20px;transition:transform .15s}.lipat[open]>summary svg{transform:rotate(180deg)}
+.kini{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:14px;color:var(--text2);font-variant-numeric:tabular-nums}
+.kini strong{flex:none;padding:3px 8px;margin-left:-2px;border-radius:8px;background:var(--text);color:var(--on);font-weight:700}
+.kini::after{content:"";flex:1;height:1.5px;background:var(--text)}.kini span{order:2}
+.esok{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin-top:14px;padding:0 16px;align-items:center;border:0;border-radius:14px;background:var(--soft);font-weight:600;text-align:left}
+.esok.tunggu{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.esok span+span{color:var(--text2);font-weight:500;white-space:nowrap}
+/* Tutup ruang bar status iPhone supaya senarai tak nampak lalu di belakangnya. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:7}
+.nota{font-size:13px;color:var(--muted);margin:14px 0 0}
+.kosong{padding:44px 20px;text-align:center;color:var(--text2)}.kosong h2{font-size:18px;color:var(--text)}.kosong p{margin:6px 0 0}
+.batal{flex:none;min-height:44px;padding:0 4px;border:0;background:none;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+.bar{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding:4px max(6px,calc((100vw - 680px)/2)) calc(4px + env(safe-area-inset-bottom))}
+.bar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;padding:7px 0;border:0;background:none;font-size:12px;font-weight:500;color:var(--muted)}
+.bar svg{width:23px;stroke-width:1.8}
+.bar [aria-current]{color:var(--text);font-weight:700}.bar [aria-current] svg{stroke-width:2.3}
+.bar b{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#C8102E;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.bar b:empty{display:none}
+
+.sambung{padding:28px 0}
+.sambung h2{font-size:22px;letter-spacing:-.02em}.sambung p{margin:6px 0 18px;color:var(--text2)}
+.sambung label{font-size:14px;font-weight:600}.sambung input{width:100%;height:48px;margin:6px 0 12px;border:1px solid var(--muted);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px}
+.sambung .utama{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--text);color:var(--on);font-weight:600}
+.ralat{color:var(--bad)!important;font-size:14px;min-height:20px;margin:8px 0 0!important}
+@media (min-width:760px){.top{padding-top:20px}.kepala h2{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.icon.busy svg{animation:none}.lipat>summary svg{transition:none}}

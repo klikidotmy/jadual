@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>jadual.</title>
-  <meta name="description" content="Jadual posting dan kerja yang belum keluar.">
+  <meta name="description" content="Jadual TikTok, Facebook dan Threads dalam satu tempat.">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#0A0F1C" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F4F6FB" media="(prefers-color-scheme: light)">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob:; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0E1013" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="jadual.">
   <link rel="manifest" href="manifest.webmanifest">
@@ -20,20 +20,18 @@
 </head>
 <body>
   <header class="top">
-    <div>
-      <h1>jadual<i>.</i></h1>
-      <p id="sync" role="status"></p>
-    </div>
+    <h1>jadual<i>.</i></h1>
+    <p id="sync" role="status"></p>
     <button id="refresh" class="icon" aria-label="Muat semula"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
   </header>
-  <nav class="tabs" aria-label="Bahagian">
-    <button data-tab="jadual">Jadual</button>
-    <button data-tab="link">Belum link<b id="kira-link"></b></button>
-    <button data-tab="belum">Belum jadual</button>
-    <button data-tab="keluar">Dah keluar</button>
-    <button data-tab="tugas">Tugas</button>
-  </nav>
+  <nav id="hari" class="hari" aria-label="Pilih hari" hidden></nav>
   <main id="view" tabindex="-1"></main>
+  <nav id="bar" class="bar" aria-label="Bahagian" hidden>
+    <button data-tab="jadual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4"/></svg>Jadual</button>
+    <button data-tab="buat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-4.5-7.2M9 11.5l3 3 8-9"/></svg>Kena buat<b id="kira"></b></button>
+    <button data-tab="stok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8 4.5-8 4.5-8-4.5zM4.5 12.5 12 17l7.5-4.5M4.5 16.5 12 21l7.5-4.5"/></svg>Stok</button>
+    <button data-tab="claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8v4.5l3 2"/></svg>Tugas</button>
+  </nav>
   <script src="app.js"></script>
 </body>
 </html>
