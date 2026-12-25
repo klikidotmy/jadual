@@ -93,6 +93,36 @@ function skrinBelum() {
     + blok('Video siap', 'Video 14 hari terakhir yang captionnya tak jumpa di TikTok atau Zernio. Kalau caption ditukar masa post manual, video tu masih muncul di sini.', f.filter((p) => p.jenis === 'video'), (p) => baris({ ...p, ch: '' }, pendek(new Date(p.siap))))
     + blok('Draf Threads', 'Tugas pagi akan lulus dan jadualkan 48 jam ke depan.', f.filter((p) => p.jenis === 'threads'), (p) => baris(p, pendek(new Date(p.at)), `<span class="tag">${jam(p.at)}</span>`));
 }
+// Affiliate yang dah keluar tapi belum ada link produk. `pasti` = halaman TikTok dah dibaca dan memang tiada produk.
+const tanda = () => { try { return JSON.parse(simpan.get('link')) || {}; } catch { return {}; } };
+function senaraiLink() {
+  const l = data.link, t = tanda(), semak = l ? Date.parse(l.semak) : 0;
+  const had = Date.now() - 7 * 864e5;
+  // Post yang masanya tiba selepas data terakhir: anggap dah keluar, belum ada pautan video.
+  const baru = data.posts.filter((p) => p.ch === 'tiktok' && p.kat === 'Affiliate' && p.st === 'scheduled' && Date.parse(p.at) < Date.now() && !sahLewat(p)).map((p) => ({ ...p, baru: 1 }));
+  const semua = [...baru, ...(l?.belum || [])].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  // Tanda manual gugur bila semakan selepas itu masih mengesahkan tiada link.
+  const ditanda = (p) => t[p.id] && !(p.pasti && semak > t[p.id]);
+  return {
+    kerja: semua.filter((p) => !ditanda(p) && (p.baru || p.pasti || Date.parse(p.at) > had)).map((p) => ({ ...p, ulang: !!t[p.id] })),
+    siap: semua.filter(ditanda),
+    lama: semua.filter((p) => !ditanda(p) && !p.baru && !p.pasti && Date.parse(p.at) <= had).length,
+  };
+}
+function skrinLink() {
+  if (!data.link) return kosong('Belum ada semakan', 'Senarai ni muncul lepas data dikemas kini sekali lagi.');
+  const { kerja, siap, lama } = senaraiLink();
+  const kad = (p) => {
+    const nota = p.ulang ? 'Kau dah tanda, tapi TikTok masih tiada produk' : p.baru ? 'Baru keluar ikut jadual' : p.pasti ? '' : 'Tak dapat disemak';
+    const url = /^https:\/\/www\.tiktok\.com\//.test(p.url || '') ? p.url : 'https://www.tiktok.com/@bangsoreview';
+    return `<div class="kerja"><span class="tajuk">${esc(p.tajuk)}</span><span class="meta">${esc([pendek(new Date(p.at)) + ' ' + jam(p.at), nota].filter(Boolean).join(' · '))}</span><div class="aksi"><a href="${esc(url)}" target="_blank" rel="noopener">${p.url ? 'Buka video' : 'Buka profil'}</a><button data-link="${esc(p.id)}">Dah link</button></div></div>`;
+  };
+  let h = kerja.length
+    ? `<div class="hari"><h2>Belum link produk</h2><span>${kerja.length} video</span></div><div class="senarai">${kerja.map(kad).join('')}</div>`
+    : kosong('Semua dah ada link', `Tiada video affiliate ${data.link.hari} hari terakhir yang tertinggal link produk.`);
+  if (siap.length) h += `<div class="hari"><h2>Kau tanda dah link</h2><span>${siap.length}</span></div><div class="senarai">${siap.map((p) => `<div class="baris"><span class="jam">${pendek(new Date(p.at))}</span><span class="tajuk">${esc(p.tajuk)}</span><button class="batal" data-batal="${esc(p.id)}">Batal</button></div>`).join('')}</div>`;
+  return h + `<p class="nota">Disemak ${pendek(new Date(data.link.semak))} ${jam(data.link.semak)} dari halaman video di TikTok. "Dah link" disimpan dalam peranti ni; semakan seterusnya akan sahkan.${lama ? ` ${lama} video lama belum sempat disemak.` : ''}</p>`;
+}
 function skrinKeluar() {
   const a = data.posts.filter((p) => p.st === 'published').sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
   if (!a.length) return kosong('Belum ada post', 'Tiada post keluar dalam 7 hari terakhir.');
@@ -132,9 +162,11 @@ function lukis() {
   s.textContent = `${ralat ? ralat + ' ' : ''}Data ${umur < 9e4 ? 'baru sahaja' : tempoh(umur) + ' lepas'}`;
   s.classList.toggle('lama', umur > 3 * 36e5 || !!ralat);
   const buka = new Set([...v.querySelectorAll('details[open] .tajuk')].map((e) => e.textContent));
-  v.innerHTML = { jadual: skrinJadual, belum: skrinBelum, keluar: skrinKeluar, tugas: skrinTugas }[tab]();
+  $('#kira-link').textContent = (data.link && senaraiLink().kerja.length) || '';
+  v.innerHTML = { jadual: skrinJadual, link: skrinLink, belum: skrinBelum, keluar: skrinKeluar, tugas: skrinTugas }[tab]();
   v.querySelectorAll('details').forEach((d) => { if (buka.has($('.tajuk', d).textContent)) d.open = true; });
 }
+const tabNampak = () => $('.tabs [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 async function muat() {
   const k = simpan.get('kunci');
   if (!k) return lukis();
@@ -153,8 +185,14 @@ async function muat() {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-tab]'), c = e.target.closest('[data-tapis]');
-  if (t) { tab = t.dataset.tab; tapis = 'Semua'; simpan.set('tab', tab); lukis(); scrollTo(0, 0); }
+  const t = e.target.closest('[data-tab]'), c = e.target.closest('[data-tapis]'), l = e.target.closest('[data-link],[data-batal]');
+  if (l) {
+    const s = tanda(), id = l.dataset.link || l.dataset.batal;
+    if (l.dataset.link) s[id] = Date.now(); else delete s[id];
+    for (const k in s) if (s[k] < Date.now() - 45 * 864e5) delete s[k];
+    simpan.set('link', JSON.stringify(s)); lukis(); $('#view').focus({ preventScroll: true });
+  }
+  if (t) { tab = t.dataset.tab; tapis = 'Semua'; simpan.set('tab', tab); lukis(); scrollTo(0, 0); tabNampak(); }
   if (c) { const x = c.parentElement.scrollLeft; tapis = c.dataset.tapis; lukis(); const n = $('.tapis'); if (n) { n.scrollLeft = x; n.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); } }
 });
 document.addEventListener('submit', (e) => {
@@ -169,10 +207,11 @@ setInterval(() => { if (!document.hidden && data) lukis(); }, 3e4);
 setInterval(() => { if (!document.hidden) muat(); }, 5 * 6e4);
 
 (async () => {
-  if (!['jadual', 'belum', 'keluar', 'tugas'].includes(tab)) tab = 'jadual';
+  if (!['jadual', 'link', 'belum', 'keluar', 'tugas'].includes(tab)) tab = 'jadual';
   const lama = simpan.get('data'), k = simpan.get('kunci');
   if (lama && k) { try { data = await buka(JSON.parse(lama), k); } catch { /* ambil semula */ } }
   lukis();
+  tabNampak();
   await muat();
 })();
 if ('serviceWorker' in navigator && !LOKAL) navigator.serviceWorker.register('sw.js');

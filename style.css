@@ -46,6 +46,12 @@ summary:focus-visible{outline-offset:-3px}
 .tag.bad{background:var(--bad-bg);color:var(--bad)}.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.good{color:var(--good)}
 .isi{padding:0 14px 14px 76px;font-size:14px;color:var(--text2);white-space:pre-line;overflow-wrap:anywhere}
 .isi a{display:inline-flex;align-items:center;min-height:44px;color:var(--brand-ink);font-weight:600}
+.batal{min-height:44px;border:0;background:none;color:var(--brand-ink);font-weight:600;font-size:14px}
+.kerja{padding:12px 14px}.kerja+.kerja{border-top:1px solid var(--line)}
+.kerja .meta{margin:2px 0 0}
+.aksi{display:flex;gap:8px;margin-top:10px}
+.aksi a,.aksi button{flex:1;display:grid;place-items:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);font-weight:600;font-size:14px;text-decoration:none}
+.aksi a{background:#1565FF;border-color:#1565FF;color:#fff}
 .nota{font-size:13px;color:var(--muted);margin:10px 2px}
 .kosong{text-align:center;padding:44px 20px;color:var(--text2)}.kosong h2{margin:0 0 6px;font-size:18px;color:var(--text)}
 .sambung{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:12px}

@@ -100,6 +100,43 @@ function tugas() {
   return [...[...map.values()].filter((t) => t.cron || Date.parse(t.at) > Date.now() - 864e5), ...sekali.map((t) => ({ nama: t.nama, at: t.at, aktif: true }))];
 }
 
+// Link produk (beg kuning): halaman awam video sendiri bertanda isECVideo bila produk dah dipasang; API Zernio tak beritahu.
+// Baca satu-satu dan berhenti bila TikTok tak beri data. Yang dah ada link disimpan dalam link.json, tak dibaca lagi.
+const LINK = path.join(APP, 'link.json');
+const vidId = (u) => u?.match(/video\/(\d+)/)?.[1];
+const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
+async function adaLink(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': 'jadual-app/1.0' }, signal: AbortSignal.timeout(20000) });
+  const m = (await r.text()).match(/__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)<\/script>/s);
+  const v = m && JSON.parse(m[1]).__DEFAULT_SCOPE__?.['webapp.video-detail'];
+  if (v?.statusCode === 10204) return 'padam';
+  const it = v?.itemInfo?.itemStruct;
+  if (it?.id !== vidId(url)) return null; // tak dapat dibaca: jangan anggap belum link
+  return it.isECVideo === 1 ? 'ada' : 'belum';
+}
+async function semakLink(list) {
+  const simpan = readJson(LINK, {});
+  const kini = new Map(); // id video -> 'belum', hasil larian ni sahaja
+  const perlu = list.filter((p) => !simpan[vidId(p.url)]).slice(0, 30);
+  let jumpaAda = false, henti = false;
+  for (const p of perlu) {
+    let s = null;
+    try { s = await adaLink(p.url); } catch { /* rangkaian: dikira tak dapat disemak */ }
+    if (!s) { henti = true; break; }
+    if (s === 'belum') kini.set(vidId(p.url), s); else { simpan[vidId(p.url)] = s; jumpaAda ||= s === 'ada'; }
+    await tidur(700);
+  }
+  // Kawalan: kalau video yang pasti ada link pun nampak "belum", format TikTok dah berubah dan hasil ni tak boleh dipercayai.
+  if (kini.size && !jumpaAda) {
+    const k = list.find((p) => simpan[vidId(p.url)] === 'ada');
+    if (k && (await adaLink(k.url).catch(() => null)) !== 'ada') { kini.clear(); henti = true; }
+  }
+  fs.writeFileSync(LINK, JSON.stringify(simpan));
+  const belum = list.filter((p) => !simpan[vidId(p.url)]).map((p) => ({ ...p, pasti: kini.has(vidId(p.url)) }));
+  return { semak: new Date().toISOString(), hari: HARI_LINK, jumlah: list.length, belum, henti };
+}
+const HARI_LINK = 30;
+
 async function kumpul() {
   const [sch, pub, fail, partial, draft, hist] = await Promise.all([
     all('/posts?status=scheduled&limit=100'), all('/posts?status=published&limit=100'), all('/posts?status=failed&limit=100'),
@@ -135,7 +172,6 @@ async function kumpul() {
     posts.push({ id: h._id, ch: 'tiktok', at: h.publishedAt, st: 'published', kat: kategori(h.content), tajuk: cut(firstLine(h.content), 90), teks: cut(h.content || '', 420), url, err: null });
   }
   // Post Zernio yang tiada di profil, sedangkan post selepasnya ada: mungkin dah dipadam di TikTok.
-  const vidId = (u) => u?.match(/video\/(\d+)/)?.[1];
   const profil = new Set(hist.map((h) => vidId(h.platformPostUrl)));
   const terkini = Math.max(...hist.map((h) => Date.parse(h.publishedAt)));
   for (const p of posts) if (p.ch === 'tiktok' && p.st === 'published' && vidId(p.url) && !profil.has(vidId(p.url)) && Date.parse(p.at) < terkini) p.hilang = true;
@@ -146,7 +182,19 @@ async function kumpul() {
   const tq = readJson(path.join(REPO, 'Tools/threads-zernio/queue.json'), {}).posts || [];
   const threads = tq.filter((e) => ['draft', 'pending'].includes(e.status))
     .map((e) => ({ jenis: 'threads', kat: 'Threads', tajuk: cut(firstLine(e.text), 90), teks: cut(e.text || '', 420), at: `${e.at.replace(' ', 'T')}:00+08:00` }));
-  return { v: 1, dikemas: new Date().toISOString(), posts, belum: [...belum, ...threads], tugas: tugas() };
+  // Affiliate 30 hari terakhir: melalui Zernio dan manual, terbaru dulu.
+  const lama = Date.now() - HARI_LINK * 864e5;
+  const aff = new Map();
+  for (const p of pub.flatMap(conv)) if (p.ch === 'tiktok' && p.st === 'published' && vidId(p.url)) aff.set(vidId(p.url), { ...p, src: src.has(p.id) });
+  for (const h of hist) {
+    const v = vidId(h.platformPostUrl);
+    if (v && !aff.has(v)) aff.set(v, { id: h._id, at: h.publishedAt, kat: kategori(h.content), tajuk: cut(firstLine(h.content), 90), teks: cut(h.content || '', 420), url: h.platformPostUrl });
+  }
+  // `kategori` jatuh ke Affiliate bila tak pasti, jadi tanpa rekod queue caption mesti sebut beg kuning.
+  const affiliate = [...aff.values()].filter((p) => p.kat === 'Affiliate' && (p.src || /beg kuning/i.test(p.teks)) && Date.parse(p.at) > lama && (profil.has(vidId(p.url)) || Date.parse(p.at) >= terkini))
+    .sort((a, b) => b.at.localeCompare(a.at)).map(({ id, at, kat, tajuk, teks, url }) => ({ id, at, kat, tajuk, teks, url }));
+  const link = await semakLink(affiliate);
+  return { v: 1, dikemas: new Date().toISOString(), posts, belum: [...belum, ...threads], link, tugas: tugas() };
 }
 
 function kunci() {
@@ -170,8 +218,9 @@ function push(file) {
 
 const d = await kumpul();
 const kira = (a, f) => a.reduce((o, x) => ((o[f(x)] = (o[f(x)] || 0) + 1), o), {});
-console.log(JSON.stringify({ posts: kira(d.posts, (p) => `${p.ch}/${p.st}`), kategori: kira(d.posts.filter((p) => p.st === 'scheduled'), (p) => p.kat), belum: kira(d.belum, (p) => `${p.jenis}/${p.kat}`), tugas: d.tugas.length }));
+console.log(JSON.stringify({ posts: kira(d.posts, (p) => `${p.ch}/${p.st}`), kategori: kira(d.posts.filter((p) => p.st === 'scheduled'), (p) => p.kat), belum: kira(d.belum, (p) => `${p.jenis}/${p.kat}`), tugas: d.tugas.length, link: { affiliate: d.link.jumlah, belum: d.link.belum.filter((p) => p.pasti).length, takDapatSemak: d.link.belum.filter((p) => !p.pasti).length } }));
 if (args.has('--semak')) for (const b of d.belum.filter((x) => x.jenis === 'video')) console.log(b.siap.slice(0, 16), b.kat, '|', b.tajuk);
+if (args.has('--semak')) for (const b of d.link.belum) console.log(b.pasti ? 'BELUM LINK' : 'tak dapat disemak', b.at.slice(0, 16), '|', b.tajuk);
 const out = path.join(APP, 'data.enc.json');
 fs.writeFileSync(out, await sulit(d));
 if (args.has('--push')) { push(out); console.log('Data dihantar.'); }
