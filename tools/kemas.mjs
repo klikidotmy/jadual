@@ -290,7 +290,10 @@ async function kumpul() {
   const guna14 = Date.now() - 14 * 864e5, ujiSrc = new Set(uji.map((i) => i.src));
   // Versi lama (v1) video yang v2-nya dah masuk giliran bukan stok.
   const versi = (r) => (/\/Edited\/v\d+$/.test(r) ? path.dirname(r) : r), giliran = new Set([...src.values()].map((e) => versi(e.src)));
-  const belum = S.filter((s) => s.ada && !giliran.has(versi(s.rel)) && s.mtime >= guna14 && !ujiSrc.has(s.rel) && !/madi|otak rakyat|kliki/i.test(s.rel) && !known.some((k) => same(s.w, k)))
+  // Satu video satu stok: versi lama (v1) digugurkan bila versi lebih baru dah siap.
+  const noVersi = (r) => +(/\/Edited\/v(\d+)$/.exec(r)?.[1] || 0), baru = new Map();
+  for (const s of S) if (s.ada) baru.set(versi(s.rel), Math.max(baru.get(versi(s.rel)) || 0, noVersi(s.rel)));
+  const belum = S.filter((s) => s.ada && noVersi(s.rel) === baru.get(versi(s.rel)) && !giliran.has(versi(s.rel)) && s.mtime >= guna14 && !ujiSrc.has(s.rel) && !/madi|otak rakyat|kliki/i.test(s.rel) && !known.some((k) => same(s.w, k)))
     .map((s) => ({ jenis: 'video', kat: PL.get(s.rel)?.kategori || kategori(s.caption, s.rel), tajuk: cut(s.fail.replace(/( final)?\.mp4$/, ''), 90), teks: cut(s.caption, TEKS), siap: new Date(s.mtime).toISOString(), untuk: PL.get(s.rel)?.tarikh || null, img: gambar(s.rel) }))
     .sort((a, b) => b.siap.localeCompare(a.siap));
   const tq = readJson(path.join(REPO, 'Tools/threads-zernio/queue.json'), {}).posts || [];
