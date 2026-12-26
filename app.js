@@ -12,6 +12,8 @@ let data = null, tab = sesi('tab') || 'jadual', hari = '', plat = 'semua', ralat
 // Pautan setup: #k=<kunci>. Simpan dalam peranti, kemudian buang dari bar alamat.
 const m = location.hash.match(/^#k=([\w-]{43})$/);
 if (m) { simpan.set('kunci', m[1]); history.replaceState(null, '', location.pathname); }
+// Pautan dibuka semasa app dah terbuka hanya menukar hash, jadi muat semula supaya kunci dibaca.
+addEventListener('hashchange', () => { if (/^#k=/.test(location.hash)) location.reload(); });
 
 const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 async function bukaBait(iv, ct, kunci) {
