@@ -309,6 +309,9 @@ document.addEventListener('submit', (e) => {
   simpan.set('kunci', k); ralat = ''; muat();
 });
 $('#refresh').addEventListener('click', muat);
+// Jalur hari melekat sebaik baris logo habis ditatal; masa tu baru ia perlukan latar pejal.
+const tatal = () => document.documentElement.classList.toggle('tatal', scrollY >= $('.top').offsetHeight);
+addEventListener('scroll', tatal, { passive: true }); tatal();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) muat(); });
 setInterval(() => { if (!document.hidden && data) lukis(); }, 3e4);
 setInterval(() => { if (!document.hidden) muat(); }, 5 * 6e4);

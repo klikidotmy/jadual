@@ -1,9 +1,9 @@
 /* Warna hanya untuk platform (TikTok, Facebook, Threads) dan perkara yang perlu tindakan. Selebihnya dakwat. */
-:root{color-scheme:light;--bg:#fff;--soft:#F1F2F4;--line:#E3E5E9;--text:#15171C;--text2:#4A4F5A;--muted:#666C78;--on:#fff;--bad:#B3261E;--bad-bg:#FCE9E7;--warn:#7D4E00;--warn-bg:#FFEFCF;--good:#0B7A43;--tt:#FE2C55;--fb:#0866FF;--th:#15171C}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0E1013;--soft:#1C1F25;--line:#2A2E36;--text:#F1F2F4;--text2:#BDC2CC;--muted:#979DA9;--on:#0E1013;--bad:#FF9A92;--bad-bg:#3A1A18;--warn:#F5C469;--warn-bg:#362A10;--good:#5CD699;--fb:#3B86FF;--th:#D5D8DE}}
+:root{color-scheme:light;--bg:#fff;--soft:#F1F2F4;--line:#E3E5E9;--text:#15171C;--text2:#4A4F5A;--muted:#666C78;--on:#fff;--bad:#B3261E;--bad-bg:#FCE9E7;--warn:#7D4E00;--warn-bg:#FFEFCF;--good:#0B7A43;--tt:#FE2C55;--fb:#0866FF;--th:#15171C;--dakwat:#1B1E26;--dakwat2:#2C313D;--panel:#0C0E12}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0E1013;--soft:#1C1F25;--line:#2A2E36;--text:#F1F2F4;--text2:#BDC2CC;--muted:#979DA9;--on:#0E1013;--bad:#FF9A92;--bad-bg:#3A1A18;--warn:#F5C469;--warn-bg:#362A10;--good:#5CD699;--fb:#3B86FF;--th:#D5D8DE;--dakwat:#20242D;--dakwat2:#303643;--panel:#090B0E}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) 0 calc(88px + env(safe-area-inset-bottom))}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--text);font:400 15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) 0 calc(88px + env(safe-area-inset-bottom))}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 h2{margin:0}
@@ -22,7 +22,7 @@ svg{display:block}
 .icon.busy svg{animation:pusing .8s linear infinite}@keyframes pusing{to{transform:rotate(360deg)}}
 
 /* Jalur hari: tiga titik = TikTok, Facebook, Threads. Titik kosong = tiada post. */
-.hari{position:sticky;top:env(safe-area-inset-top);z-index:5;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--line);padding:6px max(12px,calc((100vw - 656px)/2)) 10px}
+.hari{position:sticky;top:env(safe-area-inset-top);z-index:5;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px max(12px,calc((100vw - 656px)/2)) 10px}
 .hari::-webkit-scrollbar{display:none}
 .hari button{flex:none;width:54px;min-height:72px;padding:7px 0 8px;border:0;border-radius:14px;background:none;display:flex;flex-direction:column;align-items:center;gap:2px}
 .hari span:first-child{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -88,7 +88,7 @@ p.arah{margin:4px 0 8px!important;font-size:14px;color:var(--warn)!important}
 .esok.tunggu{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
 .esok span+span{color:var(--text2);font-weight:500;white-space:nowrap}
 /* Tutup ruang bar status iPhone supaya senarai tak nampak lalu di belakangnya. */
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);z-index:7}
 .nota{font-size:13px;color:var(--muted);margin:14px 0 0}
 .kosong{padding:44px 20px;text-align:center;color:var(--text2)}.kosong h2{font-size:18px;color:var(--text)}.kosong p{margin:6px 0 0}
 .batal{flex:none;min-height:44px;padding:0 4px;border:0;background:none;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
@@ -107,3 +107,30 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ralat{color:var(--bad)!important;font-size:14px;min-height:20px;margin:8px 0 0!important}
 @media (min-width:760px){.top{padding-top:20px}.kepala h2{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.icon.busy svg{animation:none}.lipat>summary svg{transition:none}}
+
+/* Kepala gelap bercorak muka jam (corak.svg, dari logo). Latar dilukis dari bawah ke atas supaya ikut tinggi kandungan:
+   dalam Jadual sampai separuh panel platform, dalam bahagian lain cukup untuk tajuk sahaja. */
+.top::before,.plat::before{content:'';position:absolute;z-index:-1;left:50%;width:100vw;height:900px;transform:translateX(-50%);border-radius:0 0 50% 50%/0 0 26px 26px;background:url(corak.svg) right var(--jx) bottom var(--jy)/540px 540px no-repeat,linear-gradient(to top,var(--dakwat),var(--dakwat2) 260px)}
+.top,.plat{position:relative}
+/* Jam terbit dari belakang panel, di ruang kosong antara tarikh dan 'Hari ni', supaya senggat tak melintas teks. */
+:root{--jx:calc(max(0px,(100vw - 680px)/2) - 131px)}
+.top::before{--jy:-270px;bottom:-44px}
+.plat::before{--jy:-238px;bottom:50%}
+.top{margin-bottom:50px;color:#fff}
+@media (min-width:1080px){:root{--jx:-404px}.top::before,.plat::before{background-size:900px 900px,auto}.top::before{--jy:-420px}.plat::before{--jy:-246px}}
+.top:has(+.hari:not([hidden])){margin-bottom:0}
+#sync{color:rgba(255,255,255,.8)}#sync.lama{color:#F5C469}
+:is(.top,.hari,.plat) :focus-visible{outline-color:#fff}
+.hari,.plat{--th:#fff;--fb:#4C90FF;color:#fff}
+.hari span:first-child,.hari .lepas strong{color:rgba(255,255,255,.74)}
+.titik i:not([class*=p-]){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.34)}
+.hari [aria-pressed=true]{--th:#15171C;--fb:#0866FF;background:#fff;box-shadow:none}
+.hari [aria-pressed=true] span:first-child,.hari [aria-pressed=true] strong{color:#15171C}
+.hari [aria-pressed=true] .titik i:not([class*=p-]){box-shadow:inset 0 0 0 1.5px #A9AEB9}
+.kepala h2{color:#fff}.kepala span{color:rgba(255,255,255,.86)}
+.plat{background:var(--panel);border-radius:16px;padding:4px}
+.plat button{border-radius:12px;color:#fff}.plat span{color:rgba(255,255,255,.8)}
+.plat [aria-pressed=true]{--th:#15171C;--fb:#0866FF;background:#fff;color:#15171C;box-shadow:none}.plat [aria-pressed=true] span{color:#15171C}
+/* Bila ditatal: jalur hari jadi pejal, dan ruang jam/bateri iPhone kekal gelap. */
+.tatal .hari{background:var(--dakwat)}
+.tatal body::before{background:var(--dakwat)}
