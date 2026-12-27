@@ -252,7 +252,7 @@ async function kumpul() {
   const cari = (teks) => { const w = words(teks); return S.find((s) => same(w, s.w))?.rel || ''; };
   const tajukLoc = (loc, teks) => cut(loc ? path.basename(/^v\d+$/.test(path.basename(loc)) ? path.dirname(path.dirname(loc)) : loc) : firstLine(teks), 90);
 
-  const conv = (p) => (p.platforms || []).map((pl) => {
+  const conv = (p) => (p.platforms || []).filter((pl) => pl.platform !== 'tiktok' || (pl.accountId?._id || pl.accountId) === TIKTOK).map((pl) => { // @bangsoleman tak masuk app ni
     const q = src.get(p._id);
     const tk = pl.platform === 'tiktok';
     const loc = q?.src || (tk ? cari(p.content) : '');
