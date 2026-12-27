@@ -48,6 +48,7 @@ function kategori(text, src = '') {
   if (/^fail kes/.test(t) || /#failkes/.test(t)) return 'Fail Kes';
   if (/^bedah bisnes/.test(t) || /#bedahbisnes/.test(t)) return 'Bedah Bisnes';
   if (/#pelita\b/.test(t) || /\/Islamik\//.test(src)) return 'Pelita';
+  if (/#lawak\b/.test(t) || /\/Lawak\//.test(src)) return 'Lawak';
   if (/beg kuning/.test(t)) return 'Affiliate';
   if (/#politikmalaysia|bn dah keluar/.test(t) || /BN Keluar/.test(src)) return 'Isu Semasa';
   if (/\/Tutorial\//.test(src) || /#tipsiphone|#iphone|#ios/.test(t)) return 'Tutorial';
