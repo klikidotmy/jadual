@@ -111,7 +111,7 @@ function masaMY(hari, bulan, jam) {
 }
 function facebook(S, katSrc) {
   let md = '';
-  try { md = fs.readFileSync(path.join(REPO, 'Tools/facebook-reels/JADUAL.md'), 'utf8'); } catch { return { posts: [], semak: null }; }
+  try { md = fs.readFileSync(path.join(REPO, 'Tools/facebook-reels/JADUAL.md'), 'utf8'); } catch { return { posts: [], belum: [], semak: null }; }
   const cap = new Map(); // masa -> caption dan folder video, dari Edit Video/Facebook */CAPTION.md
   for (const e of ls(path.join(REPO, 'Edit Video'))) {
     if (!e.isDirectory() || !e.name.startsWith('Facebook')) continue;
@@ -122,20 +122,75 @@ function facebook(S, katSrc) {
     }
   }
   const semakan = md.match(/^Disemak dengan Facebook: (\d{4}-\d\d-\d\d) (\d\d:\d\d)/m);
-  const posts = [];
+  const posts = [], belum = [];
   for (const r of md.matchAll(/^\|[^|]*\|\s*(\w{3})\s+(\d{1,2})\s+(\w{3})\s*\|\s*(\d{1,2}:\d{2})\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|/gm)) {
     const [, h, d, b, jam, jenis, video, status] = r, at = masaMY(d, b, jam);
     if (!at) continue;
-    const st = /^gagal/i.test(status) ? 'failed' : /^keluar/i.test(status) ? 'published' : /^scheduled/i.test(status) ? 'scheduled' : null;
+    const st = /^gagal/i.test(status) ? 'failed' : /^keluar/i.test(status) ? 'published' : /^scheduled/i.test(status) ? 'scheduled' : /^belum/i.test(status) && +at > Date.now() ? 'belum' : null;
     if (!st || +at < Date.now() - (st === 'failed' ? 14 : 7) * 864e5) continue;
     if (HARI[new Date(+at + 8 * 36e5).getUTCDay()] !== h.toLowerCase()) console.error(`JADUAL.md: hari tak padan dengan tarikh pada "${video}"`);
     const c = cap.get(+at), kata = [...words(video)];
     const jumpa = c?.src ? null : S.map((x) => ({ x, n: words(`${x.rel} ${x.fail}`) })).filter(({ n }) => kata.length > 1 && kata.every((k) => n.has(k))).sort((p, q) => p.n.size - q.n.size)[0]?.x;
     const src = c?.src || jumpa?.rel || '', teks = c?.teks || jumpa?.caption || '';
     const kat = /beg kuning|affiliate/i.test(jenis) ? 'Affiliate' : katSrc(src) || kategori(teks, src);
+    if (st === 'belum') { belum.push({ jenis: 'video', ch: 'facebook', kat, tajuk: cut(video, 90), teks: cut(teks, TEKS), siap: at.toISOString(), untuk: new Date(+at + 8 * 36e5).toISOString().slice(0, 10), jam: jam.padStart(5, '0'), img: gambar(src) }); continue; }
     posts.push({ id: `fb-${at.toISOString()}`, ch: 'facebook', at: at.toISOString(), st, kat: kat === 'Affiliate' && /organi/i.test(jenis) ? 'Organik' : kat, tajuk: cut(video, 90), teks: cut(teks, TEKS), url: null, err: st === 'failed' ? cut(status, 160) : null, img: gambar(src) });
   }
-  return { posts, semak: semakan ? new Date(`${semakan[1]}T${semakan[2]}:00+08:00`).toISOString() : null };
+  return { posts, belum, semak: semakan ? new Date(`${semakan[1]}T${semakan[2]}:00+08:00`).toISOString() : null };
+}
+
+// Akaun TikTok lain (@bangsoleman, @bangsopelita) ikut Buffer, yang turut nampak post manual di profil.
+// Akaun yang belum disambung dibaca dari baris gilirnya sahaja: masa dirancang, bukan bukti dah keluar.
+const LAIN = { leman: 'bangsoleman', pelita: 'bangsopelita' };
+async function buffer(query, variables) {
+  const k = fs.readFileSync(path.join(REPO, 'Tools/threads-zernio/.env.buffer'), 'utf8').match(/^BUFFER_API_KEY=(.+)$/m)?.[1].trim();
+  if (!k) throw new Error('kunci tiada');
+  const r = await fetch('https://api.buffer.com', { method: 'POST', headers: { Authorization: `Bearer ${k}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(40000) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.errors) throw new Error(`Buffer ${r.status} ${d.errors?.[0]?.message || ''}`.trim());
+  return d.data;
+}
+async function akaunLain() {
+  const posts = [], belum = [], sumber = {}, teks = [];
+  let saluran = null;
+  try {
+    const s = new Map();
+    for (const o of (await buffer('query{account{organizations{id}}}')).account.organizations)
+      for (const c of (await buffer('query($i:ChannelsInput!){channels(input:$i){id name service isDisconnected isLocked}}', { i: { organizationId: o.id } })).channels)
+        if (c.service === 'tiktok') s.set(c.name.replace(/^@/, '').toLowerCase(), { ...c, org: o.id });
+    saluran = s;
+  } catch (e) { console.error(`Buffer tak dapat dibaca: ${e.message}`); }
+  const minggu = Date.now() - 7 * 864e5, MY = (at) => new Date(`${at.replace(' ', 'T')}:00+08:00`).toISOString();
+  const tajuk = (src) => cut(path.basename(src.replace(/\/Edited(\/v\d+)?$/, '')), 90);
+  for (const [ch, nama] of Object.entries(LAIN)) {
+    const q = readJson(path.join(REPO, `Tools/threads-zernio/tiktok_queue_${ch}.json`), {}).posts || [];
+    teks.push(...q.map((e) => e.caption || ''));
+    const kat = (e) => (ch === 'pelita' ? 'Pelita' : e?.kategori === 'Leman' ? 'Leman' : 'Lawak');
+    const c = saluran?.get(nama);
+    let dari = null;
+    if (c && !c.isDisconnected && !c.isLocked) {
+      try {
+        dari = (await buffer('query($i:PostsInput!){posts(input:$i,first:50){edges{node{id text dueAt sentAt status externalLink error{message}}}}}', { i: { organizationId: c.org, sort: [{ field: 'dueAt', direction: 'desc' }], filter: { channelIds: [c.id] } } })).posts.edges.map((e) => e.node);
+      } catch (e) { console.error(`Buffer @${nama}: ${e.message}`); }
+    }
+    sumber[ch] = dari ? 'buffer' : c || !saluran ? 'ralat' : 'belum';
+    for (const p of dari || []) {
+      const st = { sent: 'published', error: 'failed', scheduled: 'scheduled', sending: 'scheduled' }[p.status], at = p.sentAt || p.dueAt;
+      if (!st || !at || (['published', 'failed'].includes(st) && Date.parse(at) < minggu)) continue;
+      const e = q.find((x) => x.post_id === p.id) || q.find((x) => (x.caption || '').trim() === (p.text || '').trim()) || q.find((x) => same(words(x.caption), words(p.text)));
+      posts.push({ id: p.id, ch, at, st, kat: kat(e), tajuk: e ? tajuk(e.src) : cut(firstLine(p.text), 90), src: e?.src || '', teks: cut(p.text || '', TEKS), url: p.externalLink?.split('?')[0].replace('https://tiktok.com', 'https://www.tiktok.com') || null, err: p.error?.message ? cut(p.error.message, 160) : null });
+    }
+    for (const [i, e] of q.entries()) {
+      const at = MY(e.at), isi = { kat: kat(e), tajuk: tajuk(e.src), src: e.src, teks: cut(e.caption || '', TEKS) };
+      if (e.status === 'pending') belum.push({ jenis: 'video', ch, ...isi, siap: at, untuk: e.at.slice(0, 10), jam: e.at.slice(11) });
+      else if (!dari && !e.masa_tak_pasti && Date.parse(at) > minggu) {
+        // Tanpa Buffer, hanya yang dah nampak di profil dikira keluar.
+        const keluar = e.status === 'keluar_manual';
+        posts.push({ id: `${ch}-${e.post_id || i}`, ch, at, st: keluar ? 'published' : 'scheduled', takSah: true, ...(e.status === 'manual' && Date.parse(at) > Date.now() ? { sendiri: true, siap: true } : {}), ...isi, url: null, err: null });
+      }
+    }
+  }
+  return { posts, belum, sumber, teks };
 }
 
 const TEKS = 1200; // panjang caption yang dibawa ke app
@@ -252,7 +307,7 @@ async function kumpul() {
   const cari = (teks) => { const w = words(teks); return S.find((s) => same(w, s.w))?.rel || ''; };
   const tajukLoc = (loc, teks) => cut(loc ? path.basename(/^v\d+$/.test(path.basename(loc)) ? path.dirname(path.dirname(loc)) : loc) : firstLine(teks), 90);
 
-  const conv = (p) => (p.platforms || []).filter((pl) => pl.platform !== 'tiktok' || (pl.accountId?._id || pl.accountId) === TIKTOK).map((pl) => { // @bangsoleman tak masuk app ni
+  const conv = (p) => (p.platforms || []).filter((pl) => pl.platform !== 'tiktok' || (pl.accountId?._id || pl.accountId) === TIKTOK).map((pl) => { // akaun lain datang dari Buffer
     const q = src.get(p._id);
     const tk = pl.platform === 'tiktok';
     const loc = q?.src || (tk ? cari(p.content) : '');
@@ -279,7 +334,9 @@ async function kumpul() {
   const profil = new Set(hist.map((h) => vidId(h.platformPostUrl)));
   const terkini = Math.max(...hist.map((h) => Date.parse(h.publishedAt)));
   for (const p of posts) if (p.ch === 'tiktok' && p.st === 'published' && vidId(p.url) && !profil.has(vidId(p.url)) && Date.parse(p.at) < terkini) p.hilang = true;
-  const known = [...sch, ...pub, ...draft, ...fail, ...partial, ...hist].map((p) => words(p.content));
+  const lain = await akaunLain();
+  posts.push(...lain.posts);
+  const known = [...[...sch, ...pub, ...draft, ...fail, ...partial, ...hist].map((p) => p.content), ...lain.teks].map(words);
   const PL = pelan();
   // Video ujian yang dipost sendiri melalui app TikTok: tiada di Zernio, jadi ambil dari fail pelan.
   const muzik = readJson(path.join(REPO, 'Tools/threads-zernio/tiktok_queue.json'), {}).muzik_affiliate || [];
@@ -318,7 +375,8 @@ async function kumpul() {
   const kemasImg = ({ src: s, queue, ...p }) => ({ ...p, img: gambar(s) });
   link.belum = link.belum.map(kemasImg);
   const semua = [...posts.map(kemasImg), ...fb.posts];
-  return { v: 2, dikemas: new Date().toISOString(), posts: semua, fb: { semak: fb.semak }, belum: [...belum, ...threads], link, tugas: tugas(), gambar: await pekGambar() };
+  const belumLain = lain.belum.map(({ src: s, ...p }) => ({ ...p, img: gambar(s) }));
+  return { v: 2, sumber: lain.sumber, dikemas: new Date().toISOString(), posts: semua, fb: { semak: fb.semak }, belum: [...belumLain, ...belum, ...fb.belum, ...threads], link, tugas: tugas(), gambar: await pekGambar() };
 }
 
 function kunci() {
@@ -344,7 +402,7 @@ function push(files) {
 
 const d = await kumpul();
 const kira = (a, f) => a.reduce((o, x) => ((o[f(x)] = (o[f(x)] || 0) + 1), o), {});
-console.log(JSON.stringify({ posts: kira(d.posts, (p) => `${p.ch}/${p.st}`), kategori: kira(d.posts.filter((p) => p.st === 'scheduled'), (p) => p.kat), belum: kira(d.belum, (p) => `${p.jenis}/${p.kat}`), tugas: d.tugas.length, gambar: guna.size, fbDisemak: d.fb.semak, link: { affiliate: d.link.jumlah, belum: d.link.belum.filter((p) => p.pasti).length, takDapatSemak: d.link.belum.filter((p) => !p.pasti).length } }));
+console.log(JSON.stringify({ posts: kira(d.posts, (p) => `${p.ch}/${p.st}`), kategori: kira(d.posts.filter((p) => p.st === 'scheduled'), (p) => p.kat), belum: kira(d.belum, (p) => `${p.ch || p.jenis}/${p.kat}`), tugas: d.tugas.length, gambar: guna.size, fbDisemak: d.fb.semak, link: { affiliate: d.link.jumlah, belum: d.link.belum.filter((p) => p.pasti).length, takDapatSemak: d.link.belum.filter((p) => !p.pasti).length } }));
 if (args.has('--semak')) for (const b of d.belum.filter((x) => x.jenis === 'video')) console.log(b.siap.slice(0, 16), b.kat, '|', b.tajuk);
 if (args.has('--semak')) for (const b of d.link.belum) console.log(b.pasti ? 'BELUM LINK' : 'tak dapat disemak', b.at.slice(0, 16), '|', b.tajuk);
 const out = path.join(APP, 'data.enc.json');

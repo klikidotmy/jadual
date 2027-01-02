@@ -1,5 +1,5 @@
-/* Warna hanya untuk platform (TikTok, Facebook, Threads) dan perkara yang perlu tindakan. Selebihnya dakwat. */
-:root{color-scheme:light;--bg:#fff;--soft:#F1F2F4;--line:#E3E5E9;--text:#15171C;--text2:#4A4F5A;--muted:#666C78;--on:#fff;--bad:#B3261E;--bad-bg:#FCE9E7;--warn:#7D4E00;--warn-bg:#FFEFCF;--good:#0B7A43;--tt:#FE2C55;--fb:#0866FF;--th:#15171C;--dakwat:#1B1E26;--dakwat2:#2C313D;--panel:#0C0E12}
+/* Warna hanya untuk platform (tiga akaun TikTok, Facebook, Threads) dan perkara yang perlu tindakan. Selebihnya dakwat. */
+:root{color-scheme:light;--bg:#fff;--soft:#F1F2F4;--line:#E3E5E9;--text:#15171C;--text2:#4A4F5A;--muted:#666C78;--on:#fff;--bad:#B3261E;--bad-bg:#FCE9E7;--warn:#7D4E00;--warn-bg:#FFEFCF;--good:#0B7A43;--tt:#FE2C55;--lm:#F2A100;--pl:#12A594;--fb:#0866FF;--th:#15171C;--dakwat:#1B1E26;--dakwat2:#2C313D;--panel:#0C0E12}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0E1013;--soft:#1C1F25;--line:#2A2E36;--text:#F1F2F4;--text2:#BDC2CC;--muted:#979DA9;--on:#0E1013;--bad:#FF9A92;--bad-bg:#3A1A18;--warn:#F5C469;--warn-bg:#362A10;--good:#5CD699;--fb:#3B86FF;--th:#D5D8DE;--dakwat:#20242D;--dakwat2:#303643;--panel:#090B0E}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -10,7 +10,7 @@ h2{margin:0}
 :focus-visible{outline:2px solid var(--text);outline-offset:2px}
 main{outline:0}
 .top,main{max-width:680px;margin:0 auto;padding:0 16px}
-.p-tiktok{background:var(--tt)}.p-facebook{background:var(--fb)}.p-threads{background:var(--th)}
+.p-tiktok{background:var(--tt)}.p-leman{background:var(--lm)}.p-pelita{background:var(--pl)}.p-facebook{background:var(--fb)}.p-threads{background:var(--th)}
 
 .top{display:flex;align-items:center;gap:12px;padding-top:12px}
 h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em}h1 i{color:var(--tt);font-style:normal}
@@ -21,15 +21,15 @@ svg{display:block}
 .icon svg{width:20px}
 .icon.busy svg{animation:pusing .8s linear infinite}@keyframes pusing{to{transform:rotate(360deg)}}
 
-/* Jalur hari: tiga titik = TikTok, Facebook, Threads. Titik kosong = tiada post. */
+/* Jalur hari: lima titik = Review, Leman, Pelita, Facebook, Threads. Titik kosong = tiada post. */
 .hari{position:sticky;top:env(safe-area-inset-top);z-index:5;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px max(12px,calc((100vw - 656px)/2)) 10px}
 .hari::-webkit-scrollbar{display:none}
 .hari button{flex:none;width:54px;min-height:72px;padding:7px 0 8px;border:0;border-radius:14px;background:none;display:flex;flex-direction:column;align-items:center;gap:2px}
 .hari span:first-child{font-size:12px;color:var(--muted);white-space:nowrap}
 .hari strong{font-size:19px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .hari .lepas strong{color:var(--muted);font-weight:500}
-.titik{display:flex;gap:4px;margin-top:4px}
-.titik i{width:7px;height:7px;border-radius:50%}
+.titik{display:flex;gap:3px;margin-top:4px}
+.titik i{width:6px;height:6px;border-radius:50%}
 .titik i:not([class*=p-]){box-shadow:inset 0 0 0 1.5px var(--line)}
 .hari [aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--text)}
 .hari [aria-pressed=true] span:first-child,.hari [aria-pressed=true] strong{color:var(--text);font-weight:700}
@@ -38,7 +38,7 @@ svg{display:block}
 .kepala{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:18px 0 12px}
 .kepala h2{font-size:22px;font-weight:800;letter-spacing:-.025em}
 .kepala span{font-weight:600;color:var(--text2)}
-.plat{display:grid;grid-template-columns:repeat(4,1fr);background:var(--soft);border-radius:14px;padding:3px}
+.plat{display:grid;grid-template-columns:repeat(3,1fr);row-gap:2px;background:var(--soft);border-radius:14px;padding:3px}
 .plat button{min-height:56px;padding:6px 2px;border:0;border-radius:11px;background:none;min-width:0}
 .plat strong{display:block;font-size:18px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .plat span{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--text2);white-space:nowrap}

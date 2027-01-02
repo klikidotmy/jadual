@@ -61,7 +61,9 @@ function tempoh(ms) {
   return d ? `${d} hari ${h % 24} jam` : h ? `${h} jam ${min % 60} min` : `${min} min`;
 }
 const PLAT = {
-  tiktok: { nama: 'TikTok', buka: 'https://www.tiktok.com/@bangsoreview' },
+  tiktok: { nama: 'Review', buka: 'https://www.tiktok.com/@bangsoreview' },
+  leman: { nama: 'Leman', buka: 'https://www.tiktok.com/@bangsoleman' },
+  pelita: { nama: 'Pelita', buka: 'https://www.tiktok.com/@bangsopelita' },
   facebook: { nama: 'Facebook', buka: 'https://www.facebook.com/professional_dashboard/content/content_library' },
   threads: { nama: 'Threads', buka: 'https://www.threads.com/@bangsoreview' },
 };
@@ -71,12 +73,13 @@ const LOGO = {
   facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.67 15.54l.53-3.47h-3.33v-2.25c0-.95.47-1.87 1.96-1.87h1.51V4.99s-1.37-.23-2.68-.23c-2.74 0-4.53 1.66-4.53 4.67v2.64H7.08v3.47h3.05V24h3.74v-8.46z"/></svg>',
   threads: '<svg viewBox="-6 -6 36 36" aria-hidden="true"><path fill="#fff" d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>',
 };
+LOGO.leman = LOGO.pelita = LOGO.tiktok; // tiga akaun TikTok, warna berbeza
 const lencana = (ch) => `<i class="lencana p-${ch}">${LOGO[ch]}</i>`;
 const masa = (p) => Date.parse(p.at);
 const LEWAT = 15 * 6e4;
 const lewat = (p) => p.st === 'scheduled' && masa(p) < Date.now() - LEWAT;
 // Data lama tak boleh membuktikan post lewat. Facebook dan post sendiri tak dibaca terus dari platform, jadi tak boleh dituduh lewat.
-const sahLewat = (p) => lewat(p) && p.ch !== 'facebook' && !p.sendiri && Date.parse(data.dikemas) > masa(p) + LEWAT;
+const sahLewat = (p) => lewat(p) && p.ch !== 'facebook' && !p.sendiri && !p.takSah && Date.parse(data.dikemas) > masa(p) + LEWAT;
 const kosong = (t, s) => `<div class="kosong"><h2>${t}</h2><p>${s}</p></div>`;
 const tajukSek = (t, n = '') => `<div class="sek"><h2>${t}</h2><span>${n}</span></div>`;
 
@@ -96,7 +99,7 @@ function tanda1(p, belumLink) {
   return lewat(p) ? '<span class="tag">Belum disahkan</span>' : '';
 }
 function baris(p, o = {}) {
-  const meta = [p.ch && PLAT[p.ch].nama, p.kat !== 'Threads' && p.kat, o.nota].filter(Boolean).join(' · ');
+  const meta = [p.ch && PLAT[p.ch].nama, p.kat !== (p.ch && PLAT[p.ch].nama) && p.kat, o.nota].filter(Boolean).join(' · ');
   const sendiri = p.sendiri ? `<p class="arah">${p.siap ? 'Post sendiri melalui app TikTok, jangan boost.' : 'Video belum siap.'}${p.lagu ? ` Lagu: ${esc(p.lagu.nama)}, volume ${p.lagu.vol}.` : ''}</p>` : '';
   return `<details class="pos" data-id="${esc(p.id || p.tajuk)}"><summary><span class="jam">${esc(o.kiri ?? jam(p.at))}</span>${kotak(p, p.ch)}<span class="ap"><span class="tajuk">${esc(p.tajuk)}</span><span class="meta">${esc(meta)}</span></span>${o.tag ?? tanda1(p, o.belumLink)}</summary><div class="isi">${sendiri}${p.err ? `<p class="arah">${esc(p.err)}</p>` : ''}<p>${esc(p.teks)}</p>${p.ch ? aksi(p) : ''}</div></details>`;
 }
@@ -139,11 +142,11 @@ function skrinJadual() {
     h += `<p class="kini"><strong data-jam></strong><span ${depan ? `data-lagi="${masa(depan)}"` : ''}>${depan ? '' : 'Semua dah keluar'}</span></p>`;
     h += `<div class="senarai">${lain.filter((p) => masa(p) > kini).map(b).join('')}</div>`;
   }
-  const tunggu = data.belum.filter((p) => p.untuk === hari).length;
-  if (tunggu && plat !== 'facebook' && plat !== 'threads') h += `<button class="esok tunggu" data-tab="stok"><span>${tunggu} video siap untuk ${hari === ni ? 'hari ni' : tkh}</span><span>Belum berjadual</span></button>`;
+  const tunggu = data.belum.filter((p) => p.untuk === hari && (plat === 'semua' || (p.ch || 'tiktok') === plat)).length;
+  if (tunggu) h += `<button class="esok tunggu" data-tab="stok"><span>${tunggu} video siap untuk ${hari === ni ? 'hari ni' : tkh}</span><span>Belum berjadual</span></button>`;
   const esok = tambah(hari, 1);
   if (julat().includes(esok)) { const x = dalamJadual().filter((p) => hariKey(p.at) === esok).length; h += `<button class="esok" data-hari="${esok}"><span>${esc(namaHari(esok))}</span><span>${x ? `${x} post` : 'Belum ada post'}</span></button>`; }
-  if (data.fb?.semak) h += `<p class="nota">TikTok dan Threads dibaca dari Zernio. Facebook ikut rekod yang disemak ${pendek(new Date(data.fb.semak))} ${jam(data.fb.semak)}.</p>`;
+  if (data.fb?.semak) h += `<p class="nota">Review dan Threads dibaca dari Zernio${data.sumber?.leman === 'buffer' ? ', Leman dari Buffer' : ''}${data.sumber?.pelita === 'buffer' ? ', Pelita dari Buffer' : data.sumber?.pelita === 'belum' ? '. Pelita belum disambung, jadi ikut masa yang dirancang' : ''}. Facebook ikut rekod yang disemak ${pendek(new Date(data.fb.semak))} ${jam(data.fb.semak)}.</p>`;
   return h;
 }
 // Affiliate yang dah keluar tapi belum ada link produk. `pasti` = halaman TikTok dah dibaca dan memang tiada produk.
@@ -193,10 +196,11 @@ function skrinStok() {
     const a = data.posts.filter((p) => p.ch === c && p.st === 'scheduled' && !p.sendiri && masa(p) > Date.now()).sort((x, y) => masa(x) - masa(y)), z = a[a.length - 1], k = z && hariKey(z.at);
     return `<div class="tugas">${lencana(c)}<span class="ap"><span class="tajuk">${z ? esc(namaHari(k)) : 'Kosong'}</span><span class="meta">${PLAT[c].nama} · ${a.length} post menunggu</span></span>${!z || k <= (c === 'threads' ? ni : tambah(ni, 1)) ? '<span class="tag warn">Nak habis</span>' : ''}</div>`;
   }).join('')}</div>`;
-  const draf = data.posts.filter((p) => p.st === 'draft'), video = data.belum.filter((p) => p.jenis === 'video'), th = data.belum.filter((p) => p.jenis === 'threads').map((p) => ({ ...p, ch: 'threads' }));
+  const draf = data.posts.filter((p) => p.st === 'draft'), video = data.belum.filter((p) => p.jenis === 'video' && p.ch !== 'facebook'), fbBelum = data.belum.filter((p) => p.ch === 'facebook').sort((a, b) => a.siap.localeCompare(b.siap)), th = data.belum.filter((p) => p.jenis === 'threads').map((p) => ({ ...p, ch: 'threads' }));
   const ikutUntuk = [...video].sort((a, b) => (a.untuk || '9').localeCompare(b.untuk || '9'));
   const blok = (t, s, a, buat) => (a.length ? tajukSek(t, a.length) + `<div class="senarai">${a.map(buat).join('')}</div>${s ? `<p class="nota">${s}</p>` : ''}` : '');
-  h += blok('Video siap, belum berjadual', 'Tarikh di kiri ialah hari yang dirancang. Video yang captionnya ditukar masa post manual mungkin masih muncul di sini.', ikutUntuk, (p) => baris(p, { kiri: p.untuk ? pendek(new Date(p.untuk + 'T12:00:00+08:00')) : '–', tag: '' }))
+  h += blok('Video siap, belum berjadual', 'Tarikh di kiri ialah hari yang dirancang. Video yang captionnya ditukar masa post manual mungkin masih muncul di sini.', ikutUntuk, (p) => baris(p, { nota: p.jam, kiri: p.untuk ? pendek(new Date(p.untuk + 'T12:00:00+08:00')) : '–', tag: '' }))
+    + blok('Facebook, tunggu kau drag', 'Drag folder ke Bulk upload reels, jangan tekan Save, cakap "dah" dekat Claude.', fbBelum, (p) => baris(p, { nota: p.jam, kiri: pendek(new Date(p.siap)), tag: '' }))
     + blok('Draf Threads', 'Tugas pagi akan jadualkan 48 jam ke depan.', th, (p) => baris(p, { kiri: pendek(new Date(p.at)), nota: jam(p.at), tag: '' }))
     + blok('Ditahan di Zernio', 'Takkan keluar selagi statusnya draf.', draf, (p) => baris(p, { kiri: pendek(new Date(p.at)), tag: '<span class="tag warn">Draf</span>' }));
   return h;
